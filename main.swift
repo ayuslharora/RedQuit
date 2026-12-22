@@ -72,17 +72,23 @@ func closeButton(at p: CGPoint) -> Press? {
     return Press(app: app, window: w as! AXUIElement, frame: CGRect(x: p.x - 12, y: p.y - 12, width: 24, height: 24))
 }
 
-/// Waits up to 20 s (for "Save?" sheets) and needs two empty readings in a row.
-func watch(_ p: Press, tries: Int = 50, empty: Int = 0) {
-    guard tries > 0, !p.app.isTerminated else { return }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+/// Looks every 0.15 s, slowing down after 2 s, and gives up after 20 s (time for a "Save?" sheet).
+/// Needs two empty readings in a row, so an app swapping one window for another is not quit.
+func watch(_ p: Press, since start: Date = Date(), emptyBefore: Bool = false) {
+    let waited = Date().timeIntervalSince(start)
+    guard waited < 20 else { return }
+    DispatchQueue.main.asyncAfter(deadline: .now() + (waited < 2 ? 0.15 : 0.4)) {
         let pid = p.app.processIdentifier
         guard !p.app.isTerminated else { return }
-        guard let open = axWindows(pid) else { return watch(p, tries: tries - 1) }
-        if open.contains(where: { CFEqual($0, p.window) }) { return watch(p, tries: tries - 1) }
+        guard let open = axWindows(pid), !open.contains(where: { CFEqual($0, p.window) }) else {
+            return watch(p, since: start)                  // no answer, or not closed yet
+        }
         guard open.isEmpty else { return }                 // other windows remain
-        guard windowsOnOtherSpaces(pid) == 0 else { return watch(p, tries: min(tries - 1, 5)) }
-        if empty == 0 { return watch(p, tries: tries - 1, empty: 1) }
+        guard windowsOnOtherSpaces(pid) == 0 else {        // may be mid-animation: look for 2 s
+            if waited < 2 { watch(p, since: start) }
+            return
+        }
+        guard emptyBefore else { return watch(p, since: start, emptyBefore: true) }
         log("quitting \(p.app.bundleIdentifier ?? "?")")
         _ = p.app.terminate()                              // polite quit, never a force quit
     }
@@ -95,6 +101,19 @@ if CommandLine.arguments.contains("--list") {              // read-only diagnost
         let sp = windowsOnOtherSpaces(a.processIdentifier).map(String.init) ?? "unavailable"
         print("\(a.bundleIdentifier ?? "?")  this Space=\(ax)  other Spaces=\(sp)")
     }
+    exit(0)
+}
+
+// Test: presses the red button of one of the app's windows and reports whether the app quit.
+if let i = CommandLine.arguments.firstIndex(of: "--test"), i + 1 < CommandLine.arguments.count {
+    guard let a = NSRunningApplication.runningApplications(withBundleIdentifier: CommandLine.arguments[i + 1]).first,
+          let w = axWindows(a.processIdentifier)?.first, let b = attr(w, kAXCloseButtonAttribute)
+    else { print("no window to close"); exit(1) }
+    let start = Date()
+    AXUIElementPerformAction(b as! AXUIElement, kAXPressAction as CFString)
+    watch(Press(app: a, window: w, frame: .zero))
+    while !a.isTerminated, Date().timeIntervalSince(start) < 3 { RunLoop.main.run(until: Date() + 0.02) }
+    print(a.isTerminated ? String(format: "quit after %.2f s", Date().timeIntervalSince(start)) : "still running")
     exit(0)
 }
 

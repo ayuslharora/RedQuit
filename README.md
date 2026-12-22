@@ -21,7 +21,7 @@ make install
 
 Then allow **RedQuit** in System Settings > Privacy & Security > Accessibility. It needs this to see which button you clicked. It starts at login and makes no network connections.
 
-After rebuilding, macOS may ask for that permission again. If RedQuit is already listed, remove it and add it back.
+macOS ties that permission to the app's signature. If your keychain has a code-signing certificate named `ClaudeTouchBar Local Signing` (self-signed is fine), `make` uses it and the permission survives rebuilds. Without it, remove RedQuit from the list and add it back after each rebuild.
 
 ## Keep an app running
 

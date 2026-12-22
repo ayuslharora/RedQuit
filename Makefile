@@ -2,12 +2,16 @@ APP = build/RedQuit.app
 DEST = $(HOME)/Applications/RedQuit.app
 AGENT = $(HOME)/Library/LaunchAgents/dev.local.RedQuit.plist
 
+# Signing with one lasting certificate keeps the Accessibility permission across rebuilds.
+CERT := ClaudeTouchBar Local Signing
+SIGN := $(shell security find-identity -p codesigning | grep -q "$(CERT)" && echo "$(CERT)" || echo -)
+
 build:
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	cp Info.plist $(APP)/Contents/
 	cp Resources/RedQuit.icns $(APP)/Contents/Resources/
 	swiftc -O main.swift -o $(APP)/Contents/MacOS/RedQuit
-	codesign --force --sign - $(APP)
+	codesign --force --sign "$(SIGN)" $(APP)
 
 icon:
 	mkdir -p build/RedQuit.iconset Resources
