@@ -13,6 +13,18 @@ On a Mac, the red button often closes a window but leaves the app running. RedQu
 
 Needs macOS 13 or later, on Apple silicon or Intel.
 
+### With Homebrew
+
+Paste this line into Terminal. You need [Homebrew](https://brew.sh).
+
+```
+brew install ayuslharora/tap/redquit && brew services start redquit
+```
+
+Then turn on **RedQuit** in System Settings > Privacy & Security > Accessibility. It needs this to see which button you clicked. RedQuit starts at login by itself.
+
+### Or download it
+
 1. Download **RedQuit.zip** from the [latest release](https://github.com/ayuslharora/RedQuit/releases/latest), unzip it and move **RedQuit** to your Applications folder.
 2. Open it. macOS will say it can't check the app, because it isn't notarized by Apple. Click **Done**.
 3. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**.
@@ -50,6 +62,8 @@ To clear the list: `defaults delete dev.local.RedQuit exclude`
 RedQuit uses private macOS calls to find windows on other Spaces, so a macOS update could break that check. If it can't tell, it leaves the app running.
 
 ## Remove
+
+With Homebrew: `brew services stop redquit && brew uninstall redquit`
 
 If you built it yourself: `make uninstall`
 
