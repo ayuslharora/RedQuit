@@ -11,7 +11,19 @@ On a Mac, the red button often closes a window but leaves the app running. RedQu
 
 ## Install
 
-Needs macOS 13 or later and Apple's command line tools (`xcode-select --install`).
+Needs macOS 13 or later, on Apple silicon or Intel.
+
+1. Download **RedQuit.zip** from the [latest release](https://github.com/ayuslharora/RedQuit/releases/latest), unzip it and move **RedQuit** to your Applications folder.
+2. Open it. macOS will say it can't check the app, because it isn't notarized by Apple. Click **Done**.
+3. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+4. In Privacy & Security > Accessibility, turn on **RedQuit**. It needs this to see which button you clicked.
+5. To start it at login, add it in System Settings > General > Login Items.
+
+RedQuit has no window or Dock icon, and it makes no network connections. To remove it, quit it in Activity Monitor, then move it to the Trash.
+
+### Or build it yourself
+
+This avoids the warning and starts RedQuit at login for you. It needs Apple's command line tools (`xcode-select --install`).
 
 ```
 git clone https://github.com/ayuslharora/RedQuit.git
@@ -19,7 +31,7 @@ cd RedQuit
 make install
 ```
 
-Then allow **RedQuit** in System Settings > Privacy & Security > Accessibility. It needs this to see which button you clicked. It starts at login and makes no network connections.
+Then turn on **RedQuit** in Privacy & Security > Accessibility.
 
 macOS ties that permission to the app's signature. If your keychain has a code-signing certificate named `ClaudeTouchBar Local Signing` (self-signed is fine), `make` uses it and the permission survives rebuilds. Without it, remove RedQuit from the list and add it back after each rebuild.
 
@@ -39,7 +51,7 @@ RedQuit uses private macOS calls to find windows on other Spaces, so a macOS upd
 
 ## Remove
 
-`make uninstall`
+If you built it yourself: `make uninstall`
 
 ## Licence
 
