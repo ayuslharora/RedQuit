@@ -1,5 +1,7 @@
 APP = build/RedQuit.app
-DEST = $(HOME)/Applications/RedQuit.app
+DEST = $(HOME)/Applications/Red Quit.app
+# Its name before it had a space.
+OLD = $(HOME)/Applications/RedQuit.app
 AGENT = $(HOME)/Library/LaunchAgents/dev.local.RedQuit.plist
 
 # Signing with one lasting certificate keeps the Accessibility permission across rebuilds.
@@ -32,13 +34,17 @@ icon:
 install: build
 	-pkill -x RedQuit
 	mkdir -p $(HOME)/Applications $(HOME)/Library/LaunchAgents
-	rm -rf $(DEST)
-	cp -R $(APP) $(DEST)
+	rm -rf "$(DEST)" "$(OLD)"
+	cp -R $(APP) "$(DEST)"
+	# Or Spotlight lists the app twice.
+	rm -rf $(APP)
+	# Or the app can go missing from the Apps view.
+	touch "$(DEST)"
 	cp LaunchAgent.plist $(AGENT)
-	open -g $(DEST)
+	open -g "$(DEST)"
 
 uninstall:
 	-pkill -x RedQuit
-	rm -rf $(DEST) $(AGENT)
+	rm -rf "$(DEST)" "$(OLD)" $(AGENT)
 
 .PHONY: build dist icon install uninstall
